@@ -23,17 +23,20 @@
 
 ---
 
-## 📦 作業產出檔案與測試驗證
+## 📦 作業產出檔案與測試驗證（Scan → Fix → Rescan → Verify）
 
-- **完整資安審查報告**：[lab-notes/vulnerability_report.md](lab-notes/vulnerability_report.md)
+- **PDF 安全分析報告（含完整 Scan → Fix → Rescan → Verify 與改善建議）**：[lab-notes/security_analysis_report.pdf](lab-notes/security_analysis_report.pdf)
+- **Markdown 流程完整報告**：[lab-notes/scan_fix_rescan_verify_report.md](lab-notes/scan_fix_rescan_verify_report.md)
+- **初步弱點分析紀錄**：[lab-notes/vulnerability_report.md](lab-notes/vulnerability_report.md)
 - **獨立安全修補版網頁（Next.js）**：[patched-web/](patched-web/)（詳見 [patched-web/README.md](patched-web/README.md)，預設運行於 `http://localhost:3001`，完全不更動原網頁與原資料庫）
 - **獨立防禦性驗證模組**：[security_lab/validator.py](security_lab/validator.py)（實作 22 縣市白名單、曆法日期驗證、HTML XSS 跳脫、PostgreSQL DSN TLS 驗證、錯誤日誌憑證遮罩）
-- **單元測試套件**：[security_lab/test_validator.py](security_lab/test_validator.py) 與 [patched-web/tests/security.test.ts](patched-web/tests/security.test.ts)
+- **單元測試套件**：[security_lab/test_validator.py](security_lab/test_validator.py)（10/10 通過）與 [patched-web/tests/security.test.ts](patched-web/tests/security.test.ts)（5/5 通過）
 
-執行單元測試驗證（共 10 項測試全數通過）：
-```bash
-python3 -m unittest -v security_lab.test_validator
-```
+### ✅ Verify 實測結果摘要
+- `python3 -m unittest -v security_lab.test_validator`：**10 / 10 通過**
+- `tsc -p patched-web/tsconfig.json --noEmit`：**通過（exit code 0）**
+- `patched-web/tests/security.test.ts`（`node --test`）：**5 / 5 通過**
+- 本地實機端點驗證（`http://localhost:3001`）：`GET /api/health` → `200`、無效曆法日期 `?date=2026-02-30` → `400`、非白名單縣市 `?city=UnknownCity` → `400`、合法查詢 `?city=臺北市` → `200`（具備完整 CSP、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Cache-Control` 與速率限制標頭）
 
 ---
 
